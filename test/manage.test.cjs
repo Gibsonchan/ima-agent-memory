@@ -1,0 +1,36 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const config = require('../lib/config.cjs');
+const {LocalStore} = require('../lib/store.cjs');
+const {edit,start} = require('../lib/manage.cjs');
+
+test('local editor, version restore, lifecycle and scope', async t=>{
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'memory-ui-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  config.init(root);
+  const store = new LocalStore(root,config.load(root));
+  const document = 'curated/projects/demo.md';
+  const old = edit(store,{document});
+  assert.throws(()=>edit(store,{document:'config.json'}));
+  edit(store,{document,base:old.base,text:'<!-- memory:{"superseded_by":"next"} -->\nretired'});
+  assert.equal((await store.search({project:'demo',query:'retired'})).results.length,0);
+  assert.throws(()=>edit(store,{document,base:old.base,text:'stale'}));
+  const {versions,base} = edit(store,{document});
+  const {text} = edit(store,{document,version:versions[0]});
+  assert.equal(text,old.text);
+  edit(store,{document,base,text});
+  assert.equal(await store.read(document),old.text);
+  assert.equal(edit(store,{document}).versions.length,2);
+  const server = start(store);
+  t.after(()=>server.close());
+  await require('node:events').once(server,'listening');
+  const origin = 'http://127.0.0.1:'+server.address().port;
+  const html = await (await fetch(origin)).text();
+  const key = html.match(/nonce="([^"]+)"/)[1];
+  const post = headers=>fetch(origin+'/api',{method:'POST',headers,body:'{}'});
+  assert.equal((await post({origin})).status,403);
+  assert.ok((await (await post({origin,'x-editor':key})).json()).docs.includes(document));
+});

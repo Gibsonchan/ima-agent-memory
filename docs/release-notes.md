@@ -1,10 +1,12 @@
 ## 让你的 Agent，共享同一个大脑
 
+v0.3.0 新增本机 Markdown 编辑、单篇历史预览和恢复、失效记忆过滤，以及可选的 BGE-M3 与 FTS5 本地混合检索。运行 `node scripts/memory.cjs manage` 打开编辑器。安装包不包含模型。详见包内 references/manage.md。
+
 v0.2.1 修复 ima 省略长笔记标题造成的查找和候选重试问题。云端索引和候选使用短标题定位，再校验从正文读回的数据。
 
 ### 下载哪个文件
 
-- **ima-agent-memory-workbuddy-v0.2.1.zip**：WorkBuddy 技能包，ZIP 根目录直接包含 SKILL.md，内含运行代码、空白模板和虚构示例。
+- **ima-agent-memory-workbuddy-v0.3.0.zip**：WorkBuddy 技能包，ZIP 根目录直接包含 SKILL.md，内含运行代码、空白模板和虚构示例。
 - **INSTALL.md**：安装步骤、环境要求与当前限制。
 - **SHA256SUMS**：技能 ZIP 和安装说明的 SHA-256 校验值。
 

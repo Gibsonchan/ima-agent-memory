@@ -10,6 +10,8 @@ const { version } = require('../package.json');
 const HELP = `ima-agent-memory ${version} (Node >=22)
 
 init [--project demo] [--name "Demo project"]  Create an empty LOCAL memory home
+manage                                       Open a loopback-only local editor with history
+index                                        Build optional offline BGE-M3 + FTS index
 current [--project ID|all]                    Show the current manifest
 read DOCUMENT                                Read a current document
 search QUERY --project ID|all                 Search maintained memory
@@ -43,7 +45,9 @@ async function main() {
   const store = settings.backend === 'ima' ? new ImaStore(root, settings, undefined, access) : local;
   let result;
   if (command === 'serve') return require('../lib/mcp.cjs').serve(store, { ...settings, projects: store.projects, boundAgent: store.boundAgent });
-  if (command === 'current') result = await store.current(a.project);
+  if (command === 'manage') return require('../lib/manage.cjs').start(local);
+  if (command === 'index') result = await require('../lib/semantic.cjs').index(local);
+  else if (command === 'current') result = await store.current(a.project);
   else if (command === 'read') result = await store.read(p[1]);
   else if (command === 'search') result = await store.search({ query: p.slice(1).join(' '), project: a.project, agent: a.agent, include_candidates: !!a['include-candidates'], offset: a.offset === undefined ? 0 : Number(a.offset) });
   else if (command === 'record') { if (!a.file) throw new Error('record requires --file'); result = await store.record(config.readJson(a.file)); }

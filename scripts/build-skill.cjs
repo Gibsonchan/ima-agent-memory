@@ -25,20 +25,31 @@ function zip(entries) {
   end.writeUInt32LE(0x06054b50); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(directory.length, 12); end.writeUInt32LE(offset, 16);
   return Buffer.concat([...locals, directory, end]);
 }
-function build(output) {
+function build(output, market) {
+  if (market && !/^\d+\.\d+\.\d+$/.test(market)) throw Error('Invalid market version');
   const files = check().filter(e => selected(e.path));
   if (!files.some(e => e.path === 'SKILL.md') || files.length > 300) throw new Error('Invalid skill file set');
   const entries = files.map(e => ({ name: e.path, bytes: fs.readFileSync(path.join(root, e.path)) }));
+  if (market) {
+    const skill = entries.find(e=>e.name==='SKILL.md');
+    skill.bytes = Buffer.from(skill.bytes.toString().replace('---\n', [
+      '---','slug: ima-agent-memory','displayName: ima-多个agent记忆共享','version: '+market,
+      'summary: 多 Agent 共享项目记忆，支持本机编辑、历史恢复、可选向量检索和签名 ima 同步。',''
+    ].join('\n')).replace('  version: "'+version+'"','  version: "'+market+'"').replace('license: MIT\n',''));
+    const pkg = entries.find(e=>e.name==='package.json');
+    pkg.bytes = Buffer.from(JSON.stringify({...JSON.parse(pkg.bytes),version:market},null,2)+'\n');
+    entries.find(e=>e.name==='LICENSE').name='LICENSE.md';
+  }
   const bytes = zip(entries);
   if (bytes.length > 10 * 1024 * 1024) throw new Error('Skill ZIP exceeds 10 MiB');
   const target = path.resolve(output);
   if (target === root || target.startsWith(root + path.sep)) throw new Error('Write release archives outside the source repository');
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, bytes, { flag: 'wx' });
-  return { version, file: target, files: entries.length, bytes: bytes.length, sha256: hash(bytes), skill_entry: 'SKILL.md', runtime_code_bundled: true, node_runtime_bundled: false, ima_skill_bundled: false, privacy_guard_passed: true };
+  return { version:market || version, file: target, files: entries.length, bytes: bytes.length, sha256: hash(bytes), skill_entry: 'SKILL.md', runtime_code_bundled: true, node_runtime_bundled: false, ima_skill_bundled: false, privacy_guard_passed: true };
 }
 if (require.main === module) {
-  try { const { values } = parseArgs({ options: { output: { type: 'string' } } }); if (!values.output) throw new Error('Usage: node scripts/build-skill.cjs --output /path/outside/repo/skill.zip'); console.log(JSON.stringify(build(values.output), null, 2)); }
+  try { const { values } = parseArgs({ options: { market: { type: 'string' }, output: { type: 'string' } } }); if (!values.output) throw new Error('Usage: node scripts/build-skill.cjs --output /path/outside/repo/skill.zip'); console.log(JSON.stringify(build(values.output,values.market), null, 2)); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = { build, zip, crc32 };

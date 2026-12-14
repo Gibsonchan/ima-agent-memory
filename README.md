@@ -56,7 +56,7 @@ Node.js 22 或更高版本；没有 npm 运行时依赖。
 
 ## WorkBuddy 技能包
 
-**[下载 v0.2.1 WorkBuddy 技能包](https://github.com/Gibsonchan/ima-agent-memory/releases/download/v0.2.1/ima-agent-memory-workbuddy-v0.2.1.zip)** · [Release 与校验文件](https://github.com/Gibsonchan/ima-agent-memory/releases/latest) · [安装说明](docs/install.md)
+**[下载 v0.3.0 WorkBuddy 技能包](https://github.com/Gibsonchan/ima-agent-memory/releases/download/v0.3.0/ima-agent-memory-workbuddy-v0.3.0.zip)** · [Release 与校验文件](https://github.com/Gibsonchan/ima-agent-memory/releases/latest) · [安装说明](docs/install.md)
 
 本仓库包含 [SKILL.md](SKILL.md)。下载上面的专用技能 ZIP，
 导入 WorkBuddy：技能 → 添加技能 → 上传技能。
@@ -163,3 +163,7 @@ node scripts/check-privacy.cjs
 测试只使用临时目录和虚构数据；ima API 通过模拟服务验证失败恢复、范围隔离、读回和 CURRENT 顺序。CI 配置覆盖 Windows / Linux、Node 22 / 24。真实 ima 账号的认证、权限、索引延迟和服务限额需要使用者自行验证；本公开版本没有写入维护者的私人知识库做测试。
 
 贡献前阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。MIT License；非腾讯官方项目。
+
+## 本机维护
+
+运行 `node scripts/memory.cjs manage` 编辑本地文档、预览和恢复单篇历史。可选的 BGE-M3 与 FTS5 混合检索通过 `node scripts/memory.cjs index` 建索引。详见[维护说明](references/manage.md)。编辑后不会自动同步到 ima。
